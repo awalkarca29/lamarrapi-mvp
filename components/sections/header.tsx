@@ -5,6 +5,7 @@ export function Header() {
       <nav aria-label="Navigasi utama" className="flex items-center gap-3 text-sm font-semibold sm:gap-7 sm:text-base">
         <a className="rounded-md px-1 py-2 text-slate-600 hover:text-indigo-600" href="#manfaat">Manfaat</a>
         <a className="rounded-md px-1 py-2 text-slate-600 hover:text-indigo-600" href="#preview">Preview</a>
+        <a className="hidden rounded-md px-1 py-2 text-slate-600 hover:text-indigo-600 sm:inline" href="/demo">Demo</a>
         <a className="rounded-xl bg-indigo-600 px-3 py-3 text-white hover:bg-indigo-700 sm:px-5" href="#daftar-minat">Daftar Minat</a>
       </nav>
     </div>

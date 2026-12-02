@@ -1,27 +1,35 @@
-# LamarRapi — Landing Page MVP
+# LamarRapi - Landing Page dan Demo Dashboard
 
 LamarRapi adalah konsep **Recruitment Progress Companion** untuk membantu pencari kerja memahami tahapan seleksi, jadwal penting, dan persiapan berikutnya dari beberapa lamaran. Website ini menguji ketertarikan terhadap konsep tersebut. Nilai tambah produk masih berupa hipotesis.
 
 ## Cakupan MVP
 
-- Landing page responsif dengan navigasi, manfaat, dan preview menggunakan data fiktif.
+- Landing page responsif di `/` dengan navigasi, manfaat, preview ringkas, dan tautan ke demo.
+- Demo Dashboard terpisah di `/demo` dengan 12 lamaran fiktif, KPI, perbandingan industri dan posisi, tahapan seleksi, insight berbasis aturan sederhana, tips, serta filter interaktif di browser.
 - Form minat: email wajib; status pencarian kerja dan feedback opsional; persetujuan wajib.
 - Route Handler memvalidasi data, mengecek email duplikat, lalu menyimpan ke Google Sheets. Pesan berhasil hanya muncul setelah API Sheets mengonfirmasi penulisan.
-- Belum ada akun, pelacak lamaran yang bisa digunakan, analisis data nyata, integrasi email, maupun pengiriman kabar otomatis.
+- Demo tidak membaca Google Sheets dan tidak menyimpan lamaran pengguna. Belum ada akun, pelacak lamaran nyata, analisis data nyata, integrasi email, maupun pengiriman kabar otomatis.
 
 ## Teknologi dan struktur
 
 Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React, dan Google Sheets API melalui service account di server.
 
 ```text
-app/                 Halaman, style, dan POST /api/interest
+app/                 Landing page, /demo, style, dan POST /api/interest
 components/sections/ Bagian landing page dan formulir
+components/demo/     Dashboard simulasi dan filter interaktif
 components/ui/       Heading section
-lib/                 Data preview terpisah, validasi, integrasi Sheets
-tests/               Pengujian validasi dan route
+lib/                 Dataset dan kalkulasi demo, validasi form, integrasi Sheets
+tests/               Pengujian demo, validasi form, route, dan mock Sheets
 ```
 
-Referensi internal (PRD dan mockup) berada di luar folder aplikasi dan tidak termasuk repository publik. Semua data perusahaan, jadwal, dan angka pada preview adalah ilustrasi.
+Referensi internal (PRD dan mockup) berada di luar folder aplikasi dan tidak termasuk repository publik. Semua perusahaan, tahapan, dan angka pada preview maupun demo adalah ilustrasi. Form minat yang berada di halaman publik tetap satu-satunya fitur yang menyimpan data ke Sheets.
+
+### Definisi metrik demo
+
+- **Aktif, berhasil, ditolak, penawaran tidak diambil** adalah empat kategori hasil yang saling eksklusif; jumlahnya sama dengan total lamaran. Status internal `tidak berhasil` tetap tersedia di dataset dan dipisahkan berdasarkan outcome: penolakan perusahaan berbeda dari keputusan pengguna untuk tidak mengambil penawaran. KPI **Tidak dilanjutkan** merupakan jumlah dua kategori terakhir.
+- **Pernah interview** dan **pernah offering** adalah pencapaian historis. Keduanya dapat mencakup lamaran aktif atau selesai, dan offering juga tercakup dalam pernah interview. Jangan jumlahkan keduanya dengan status akhir.
+- Semua ringkasan dan grafik dihitung dari hasil filter saat ini. Batang bertumpuk memperlihatkan empat kategori hasil dan total panjangnya sebanding dengan total lamaran. Insight mengikuti data yang difilter; tips persiapan adalah panduan umum dan tidak mengklaim penyebab hasil seleksi.
 
 ## Menjalankan lokal
 
@@ -33,7 +41,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Tanpa konfigurasi Sheets, halaman dapat dilihat, tetapi pengiriman form akan gagal dengan pesan retry. Jangan menguji pendaftaran nyata sebelum Sheets terkonfigurasi.
+Buka `http://localhost:3000` untuk Landing Page dan `http://localhost:3000/demo` untuk Demo Dashboard. Tanpa konfigurasi Sheets, kedua halaman dapat dilihat, tetapi pengiriman form akan gagal dengan pesan retry. Jangan menguji pendaftaran nyata sebelum Sheets terkonfigurasi.
 
 Jika shim `npm` pada Windows ini mengarah ke instalasi yang hilang, jalankan CLI npm langsung: `node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" install` (dan ganti `install` dengan `run dev`, `test`, atau perintah lain). Skrip proyek sudah menggunakan path `node` langsung agar folder workspace yang mengandung `&` tidak merusak pemanggilan executable.
 
@@ -65,8 +73,13 @@ npm run build
 
 Checklist manual sebelum eksperimen:
 
-- [ ] Homepage, navigasi Manfaat/Preview/Daftar Minat, dan kedua CTA berfungsi.
-- [ ] Dua contoh tahapan, jadwal, next action, dan grafik 12/8/2 sesuai data ilustrasi.
+- [ ] Homepage, navigasi Manfaat/Preview/Daftar Minat, CTA demo ke `/demo`, dan kembali ke Landing Page berfungsi.
+- [ ] Preview ringkas dan label ilustrasi terlihat; demo dapat dibuka langsung tanpa login.
+- [ ] KPI awal demo: 12 total, 8 aktif, 7 pernah interview, 2 pernah offering, 3 tidak dilanjutkan (2 ditolak dan 1 penawaran tidak diambil); 1 berhasil.
+- [ ] Grafik industri dan posisi: segmen warna serta legenda sesuai kategori, jumlah segmen sama dengan total; interview dan offering tampil terpisah sebagai capaian historis.
+- [ ] Filter industri, posisi, dan status memperbarui KPI, grafik, tahapan, dan insight; Reset mengembalikan semua data.
+- [ ] Pilih FMCG dan Frontend Developer untuk menguji empty state; tombol Tampilkan semua mengembalikan data.
+- [ ] Tahapan berbeda pada Management Trainee dan Business Analyst; status selesai, berjalan, berikutnya, dan tidak dicapai terbaca.
 - [ ] Email kosong/tidak valid serta consent kosong memunculkan error dekat field dan input tetap ada.
 - [ ] Status dan feedback boleh kosong. Loading menonaktifkan tombol; submit ganda tertahan.
 - [ ] Success muncul hanya setelah baris Sheets terkonfirmasi; email duplikat ditangani.
@@ -75,7 +88,7 @@ Checklist manual sebelum eksperimen:
 - [ ] Periksa hasil build/browser: tidak ada hydration error atau private key di bundle frontend.
 - [ ] Dengan spreadsheet uji, cek kolom A–E, format timestamp UTC ISO 8601, email huruf kecil, dan consent `Ya`.
 
-Pengujian otomatis menggunakan mock hanya memeriksa validasi dan perilaku route. **Penulisan Sheets nyata harus diuji setelah credential tersedia.**
+Pengujian otomatis memeriksa kalkulasi demo, konsistensi data, interaksi filter/reset/empty state melalui DOM simulasi, serta menggunakan mock untuk perilaku route dan Sheets. Pengujian enhancement **tidak mengirim data ke Google Sheets Production**. Pengujian Sheets nyata hanya boleh dilakukan pada spreadsheet terpisah.
 
 ## Eksperimen dan metrik
 
@@ -83,9 +96,7 @@ Target, belum realisasi: **20 pengunjung sasaran unik terverifikasi**, **minimal
 
 ## Deployment
 
-Setelah disetujui untuk publikasi, buat repository GitHub dari folder ini, pastikan `.env.local` dan dokumen referensi tidak ikut ter-commit, lalu import repository ke Vercel. Tambahkan empat variabel server yang sama pada Vercel (Production dan Preview gunakan spreadsheet **berbeda** bila Preview dipakai untuk pengujian), deploy, dan ulangi checklist manual pada URL hasil deploy. Jangan menganggap deployment atau integrasi berhasil sebelum baris benar-benar tampak di spreadsheet yang dituju.
-
-Git sudah diinisialisasi lokal. Periksa `git status`, lalu setelah menyiapkan identitas Git milikmu jalankan `git add .`, `git commit -m "Build LamarRapi landing page MVP"`, sambungkan remote repository pilihanmu, dan push. Tidak ada repository publik atau deployment yang dibuat oleh proyek ini.
+Versi Landing Page sebelumnya sudah tersedia di GitHub dan Vercel (lihat tautan di bawah). **Enhancement `/demo` masih lokal**: perubahan ini belum di-commit, push, atau deploy. Setelah review dan persetujuan pemilik proyek, periksa `git diff` dan `git status`, lalu lakukan commit dan push ke `main`. Deployment otomatis dari `main` hanya boleh dipicu setelah persetujuan. `.env.local`, dokumen referensi, dan data responden tidak boleh ikut ter-commit. Uji tautan `/demo` dan regresi form pada URL deployment setelah publikasi; pengujian tulis Sheets gunakan lingkungan terpisah, bukan Production.
 
 ## Penggunaan AI Tools
 
@@ -96,7 +107,7 @@ AI digunakan untuk membantu implementasi komponen, integrasi route, penulisan do
 - Pemeriksaan email duplikat memakai baca-sebelum-tulis di Google Sheets. Dua pengiriman bersamaan dapat melewati pemeriksaan; ini **tidak atomik**. Periksa email unik ketika menghitung hasil eksperimen.
 - Tidak ada rate limiting terdistribusi. Untuk eksposur publik yang lebih luas, tambahkan proteksi spam/abuse sebelum skala lalu lintas naik.
 - Google Sheets tidak dirancang sebagai basis data transaksi. Jika Google sempat menyimpan baris namun respons gagal diterima, retry dapat menghasilkan respons duplikat; verifikasi sheet sebelum menyimpulkan kegagalan permanen.
-- Jadwal ilustrasi bertanggal Januari 2027; perbarui tanggal ketika contoh tersebut tidak lagi relevan.
+- Dataset demo disimpan di source code dan reset saat halaman dimuat ulang. Filter hanya mengubah tampilan di browser.
 
 ## Live Demo & Repository
 
@@ -112,5 +123,6 @@ Formulir minat telah terintegrasi dengan Google Sheets API
 melalui server-side API Route dan berhasil diuji pada
 lingkungan Production.
 
-Product Preview menggunakan data ilustrasi dan belum
-merupakan fitur tracking yang dapat digunakan secara langsung.
+Product Preview dan Demo Dashboard menggunakan data ilustrasi dan belum
+merupakan fitur tracking yang dapat digunakan secara langsung. Enhancement
+setelah Checkpoint 3 belum dipublikasikan.

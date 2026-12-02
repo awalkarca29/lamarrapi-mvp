@@ -7,5 +7,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body>{children}</body></html>;
+  // Ekstensi browser dapat menyisipkan atribut seperti cz-shortcut-listen sebelum hidrasi.
+  // Batasi toleransi mismatch pada atribut body; konten halaman tetap diperiksa React.
+  return <html lang="id"><body suppressHydrationWarning>{children}</body></html>;
 }
